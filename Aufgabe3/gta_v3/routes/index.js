@@ -1,3 +1,4 @@
+
 // File origin: VS1LAB A3
 
 /**
@@ -30,6 +31,14 @@ const GeoTag = require('../models/geotag');
  */
 // eslint-disable-next-line no-unused-vars
 const GeoTagStore = require('../models/geotag-store');
+const GeoTagExamples = require('../models/geotag-examples');
+
+// one store for all requests, filled with the example data on server start
+const store = new GeoTagStore();
+GeoTagExamples.populate(store);
+
+// search radius in kilometers
+const RADIUS = 1;
 
 /**
  * Route '/' for HTTP 'GET' requests.
@@ -42,7 +51,7 @@ const GeoTagStore = require('../models/geotag-store');
 
 // TODO: extend the following route example if necessary
 router.get('/', (req, res) => {
-  res.render('index', { taglist: [] })
+  res.render('index', { taglist: [], latitude: '', longitude: '' });
 });
 
 /**
@@ -60,7 +69,14 @@ router.get('/', (req, res) => {
  * by radius around a given location.
  */
 
-// TODO: ... your code here ...
+router.post('/tagging', (req, res) => {
+  const { name, latitude, longitude, hashtag } = req.body;
+  const geotag = new GeoTag(name, latitude, longitude, hashtag);
+  store.addGeoTag(geotag);
+
+  const taglist = store.getNearbyGeoTags(geotag.latitude, geotag.longitude, RADIUS);
+  res.render('index', { taglist, latitude, longitude });
+});
 
 /**
  * Route '/discovery' for HTTP 'POST' requests.
@@ -78,6 +94,13 @@ router.get('/', (req, res) => {
  * by radius and keyword.
  */
 
-// TODO: ... your code here ...
+router.post('/discovery', (req, res) => {
+  const { hidden_latitude, hidden_longitude, searchterm } = req.body;
+
+  // an empty search term matches all tags in the radius
+  const taglist = store.searchNearbyGeoTags(
+    Number(hidden_latitude), Number(hidden_longitude), RADIUS, searchterm);
+    res.render('index', { taglist, latitude: hidden_latitude, longitude: hidden_longitude });
+});
 
 module.exports = router;

@@ -1,3 +1,4 @@
+
 // File origin: VS1LAB A3
 
 /**
@@ -25,8 +26,39 @@
  */
 class InMemoryGeoTagStore{
 
-    // TODO: ... your code here ...
+    // private field: not accessible from outside the store
+    #geotags = [];
 
+    addGeoTag(geotag) {
+        this.#geotags.push(geotag);
+    }
+
+    removeGeoTag(name) {
+        this.#geotags = this.#geotags.filter(gtag => gtag.name !== name);
+    }
+
+    // radius in kilometers
+    getNearbyGeoTags(latitude, longitude, radius) {
+        return this.#geotags.filter(gtag =>
+            this.#distance(latitude, longitude, gtag.latitude, gtag.longitude) <= radius);
+    }
+
+    searchNearbyGeoTags(latitude, longitude, radius, keyword = '') {
+        const term = keyword.toLowerCase();
+        return this.getNearbyGeoTags(latitude, longitude, radius).filter(gtag =>
+            gtag.name.toLowerCase().includes(term) ||
+            gtag.hashtag.toLowerCase().includes(term));
+    }
+
+    // distance between two coordinates in kilometers (haversine formula)
+    #distance(lat1, lon1, lat2, lon2) {
+        const toRad = degrees => degrees * Math.PI / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return 2 * 6371 * Math.asin(Math.sqrt(a));
+    }
 }
 
 module.exports = InMemoryGeoTagStore
