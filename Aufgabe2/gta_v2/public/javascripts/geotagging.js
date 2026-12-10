@@ -140,21 +140,25 @@ class MapManager {
  * It is called once the page has been fully loaded.
  */
 function updateLocation() {
-    LocationHelper.findLocation((helper) => {
-        // Teilaufgabe 1: Koordinaten in die Formulare eintragen
-        document.getElementById("latitude").value = helper.latitude;
+    LocationHelper.findLocation((helper) => { // Auslesen der position 
+        // braucht zeit deswegen mit callback, alles was in der Klammer steht wird erst bei Erfolg aufgerufen mit fertigem Objekt als Parameter helper 
+
+        //1. Koordinaten in die Formulare eintragen
+        document.getElementById("latitude").value = helper.latitude; // Element mit id latitude suchen und dessen value auf den Wert des Objektes setzen mit getter helper.longtitude
         document.getElementById("longitude").value = helper.longitude;
-        document.querySelector('#discoveryFilterForm input[name="hidden_latitude"]').value = helper.latitude;
+        document.querySelector('#discoveryFilterForm input[name="hidden_latitude"]').value = helper.latitude; // versteckte felder mit query selector suchen (ein input mit diesem Namen innerhalb des Elements mit der id discoveryFilterForm)
         document.querySelector('#discoveryFilterForm input[name="hidden_longitude"]').value = helper.longitude;
 
-        // Teilaufgabe 2: Platzhalter entfernen (per DOM, nicht im HTML)
+        // 2. Position auf Karte darstellen
+
+        // Platzhalter entfernen durch löschen der Elemete aus dem DOM 
         document.getElementById("mapView").remove();      // das <img>
-        document.querySelector("#map > span").remove();   // die Beschriftung
+        document.querySelector("#map > span").remove();   // die Beschriftung (ein span dass ein direktes Kind von map ist )
 
         // Karte anzeigen
-        const mapManager = new MapManager();
-        mapManager.initMap(helper.latitude, helper.longitude);
-        mapManager.updateMarkers(helper.latitude, helper.longitude);
+        const mapManager = new MapManager(); // erzeugt ein Objekt der Hilfsklasse 
+        mapManager.initMap(helper.latitude, helper.longitude); //erzeugt mit leaflet die Karte und zentriert die Position 
+        mapManager.updateMarkers(helper.latitude, helper.longitude); // entfernt alle alten marker und setzt einen neuen auf die aktuelle Position 
     });
 }
 
