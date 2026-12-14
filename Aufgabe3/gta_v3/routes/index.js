@@ -1,3 +1,4 @@
+
 // File origin: VS1LAB A3
 
 /**
@@ -30,10 +31,18 @@ const GeoTag = require('../models/geotag');
  */
 // eslint-disable-next-line no-unused-vars
 const GeoTagStore = require('../models/geotag-store');
+const GeoTagExamples = require('../models/geotag-examples');
+
+// one store for all requests, filled with the example data on server start
+const store = new GeoTagStore();
+GeoTagExamples.populate(store);
+
+// search radius in kilometers
+const RADIUS = 1;
 
 /**
  * Route '/' for HTTP 'GET' requests.
- * (http://expressjs.com/de/4x/api.html#app.get.method)
+ * (https://expressjs.com/en/4x/api/application/#appget)
  *
  * Requests cary no parameters
  *
@@ -42,15 +51,15 @@ const GeoTagStore = require('../models/geotag-store');
 
 // TODO: extend the following route example if necessary
 router.get('/', (req, res) => {
-  res.render('index', { taglist: [] })
+  res.render('index', { taglist: [], latitude: '', longitude: '' });
 });
 
 /**
  * Route '/tagging' for HTTP 'POST' requests.
- * (http://expressjs.com/de/4x/api.html#app.post.method)
+ * (https://expressjs.com/en/4x/api/application/#apppost)
  *
  * Requests cary the fields of the tagging form in the body.
- * (http://expressjs.com/de/4x/api.html#req.body)
+ * (https://expressjs.com/en/4x/api/request/#reqbody)
  *
  * Based on the form data, a new geotag is created and stored.
  *
@@ -60,15 +69,22 @@ router.get('/', (req, res) => {
  * by radius around a given location.
  */
 
-// TODO: ... your code here ...
+router.post('/tagging', (req, res) => {
+  const { name, latitude, longitude, hashtag } = req.body;
+  const geotag = new GeoTag(name, latitude, longitude, hashtag);
+  store.addGeoTag(geotag);
+
+  const taglist = store.getNearbyGeoTags(geotag.latitude, geotag.longitude, RADIUS);
+  res.render('index', { taglist, latitude, longitude });
+});
 
 /**
  * Route '/discovery' for HTTP 'POST' requests.
- * (http://expressjs.com/de/4x/api.html#app.post.method)
+ * (https://expressjs.com/en/4x/api/application/#apppost)
  *
  * Requests cary the fields of the discovery form in the body.
  * This includes coordinates and an optional search term.
- * (http://expressjs.com/de/4x/api.html#req.body)
+ * (https://expressjs.com/en/4x/api/request/#reqbody)
  *
  * As response, the ejs-template is rendered with geotag objects.
  * All result objects are located in the proximity of the given coordinates.
@@ -78,6 +94,13 @@ router.get('/', (req, res) => {
  * by radius and keyword.
  */
 
-// TODO: ... your code here ...
+router.post('/discovery', (req, res) => {
+  const { hidden_latitude, hidden_longitude, searchterm } = req.body;
+
+  // an empty search term matches all tags in the radius
+  const taglist = store.searchNearbyGeoTags(
+    Number(hidden_latitude), Number(hidden_longitude), RADIUS, searchterm);
+    res.render('index', { taglist, latitude: hidden_latitude, longitude: hidden_longitude });
+});
 
 module.exports = router;
